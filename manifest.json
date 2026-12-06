@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "lacuna.spacer",
+  "name": "Spacer",
+  "version": "1.0.0",
+  "author": "Lacuna Research",
+  "description": "An empty gap in the bar. Right click to set its width or add another.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Spacer",
+    "description": "An empty gap, 5 to 50 pixels wide",
+    "category": "Layout",
+    "aliases": [
+      "spacer",
+      "gap",
+      "space",
+      "padding"
+    ],
+    "allowMultiple": true,
+    "defaultSection": "right",
+    "defaults": {
+      "width": 20
+    }
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/Lacuna-Research/spacer"
+}

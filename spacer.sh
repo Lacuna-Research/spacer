@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Edits one lacuna.spacer entry in shell.json; the shell reloads on change.
+#   spacer.sh <key> width <5..50>   set this spacer's width
+#   spacer.sh <key> add             insert a new spacer right after this one
+#   spacer.sh <key> remove          remove this spacer
+# <key> is the instance's "key" setting, or "-" for an entry that has none yet
+# (a spacer just put on the bar), which then gets one.
+set -euo pipefail
+
+config="${HOME}/.config/omarchy/shell.json"
+key="${1:-}" action="${2:-}" value="${3:-}"
+
+[[ $key == "-" || $key =~ ^[a-z0-9]{1,32}$ ]] || { echo "bad key" >&2; exit 1; }
+[[ -f $config ]] || { echo "no shell.json" >&2; exit 1; }
+
+new_key() { printf 's%x%04x' "$(date +%s)" "$RANDOM"; }
+
+case "$action" in
+  width)
+    [[ $value =~ ^[0-9]+$ ]] || { echo "bad width" >&2; exit 1; }
+    (( value < 5 )) && value=5; (( value > 50 )) && value=50
+    value=$(( value / 5 * 5 ))
+    filter='($e | .width = $w | if $k == "-" then .key = $nk else . end) as $n | $s[:$i] + [$n] + $s[$i+1:]' ;;
+  add)
+    filter='($e | if $k == "-" then .key = $nk else . end) as $n
+      | $s[:$i] + [$n, {id: "lacuna.spacer", key: $nk2, width: ($e.width // 20)}] + $s[$i+1:]' ;;
+  remove)
+    filter='$s[:$i] + $s[$i+1:]' ;;
+  *) echo "usage: spacer.sh <key> width <n> | add | remove" >&2; exit 1 ;;
+esac
+
+tmp=$(mktemp "${config}.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+jq --arg k "$key" --arg nk "$(new_key)" --arg nk2 "$(new_key)x" --argjson w "${value:-0}" "
+  def match: .id == \"lacuna.spacer\" and (if \$k == \"-\" then (has(\"key\") | not) else .key == \$k end);
+  first(.bar.layout | to_entries[] | .key as \$sec | .value | to_entries[] | select(.value | match)
+        | {sec: \$sec, i: .key}) as \$at
+  | .bar.layout[\$at.sec] |= (. as \$s | \$at.i as \$i | \$s[\$i] as \$e | $filter)
+" "$config" > "$tmp"
+[[ -s $tmp ]] && jq -e .bar.layout "$tmp" >/dev/null || { echo "spacer not found" >&2; exit 1; }
+chmod --reference="$config" "$tmp"
+mv "$tmp" "$config"
+trap - EXIT
