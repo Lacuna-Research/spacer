@@ -28,6 +28,18 @@ omarchy plugin add https://github.com/Lacuna-Research/spacer --enable
 The first spacer goes on the right of the bar, 20 pixels wide. Drag it wherever
 you want it.
 
+## Removing it
+
+To take one spacer off the bar, right-click it and choose **Remove this
+spacer**, or drag it off. To uninstall the plugin, first remove all but one
+spacer that way, then run:
+
+```bash
+omarchy plugin remove lacuna.spacer
+```
+
+This takes the last spacer off the bar and deletes the plugin's folder.
+
 ## How it works
 
 Every spacer is an entry with the id `lacuna.spacer` in the bar layout in
