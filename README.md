@@ -59,6 +59,11 @@ refuses a key or width it doesn't expect, and leaves the file untouched if it
 can't find the spacer. A spacer put on the bar by hand has no key yet; it gets
 one the first time it's changed.
 
+Spacer edits run one at a time. Before it writes, the script checks that
+nothing else, such as the shell or `omarchy bar`, changed `shell.json`
+meanwhile; if something did, it makes its change again on top. A `shell.json`
+linked from dotfiles stays a link: the script edits the file it points to.
+
 Tests for the script, run against a copy of the config:
 
 ```bash
