@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Edits one lacuna.spacer entry in shell.json; the shell reloads on change.
 #   spacer.sh <key> width <5..50>   set this spacer's width
-#   spacer.sh <key> add             insert a new spacer right after this one
+#   spacer.sh <key> divider <name>  set the mark drawn in the gap: none, pipe,
+#                                   thick, double, dot-small, dot, dots,
+#                                   slashes or backslashes
+#   spacer.sh <key> add             insert a new spacer right after this one,
+#                                   with the same width and divider
 #   spacer.sh <key> remove          remove this spacer
 # <key> is the instance's "key" setting, or "-" for an entry that has none yet
 # (a spacer just put on the bar), which then gets one.
@@ -21,17 +25,26 @@ case "$action" in
     (( value < 5 )) && value=5; (( value > 50 )) && value=50
     value=$(( value / 5 * 5 ))
     filter='($e | .width = $w | if $k == "-" then .key = $nk else . end) as $n | $s[:$i] + [$n] + $s[$i+1:]' ;;
+  divider)
+    case "$value" in
+      none|pipe|thick|double|dot-small|dot|dots|slashes|backslashes) ;;
+      *) echo "bad divider" >&2; exit 1 ;;
+    esac
+    filter='($e | if $d == "none" then del(.divider) else .divider = $d end
+      | if $k == "-" then .key = $nk else . end) as $n | $s[:$i] + [$n] + $s[$i+1:]' ;;
   add)
     filter='($e | if $k == "-" then .key = $nk else . end) as $n
-      | $s[:$i] + [$n, {id: "lacuna.spacer", key: $nk2, width: ($e.width // 20)}] + $s[$i+1:]' ;;
+      | ({id: "lacuna.spacer", key: $nk2, width: ($e.width // 20)}
+         + (if $e.divider then {divider: $e.divider} else {} end)) as $added
+      | $s[:$i] + [$n, $added] + $s[$i+1:]' ;;
   remove)
     filter='$s[:$i] + $s[$i+1:]' ;;
-  *) echo "usage: spacer.sh <key> width <n> | add | remove" >&2; exit 1 ;;
+  *) echo "usage: spacer.sh <key> width <n> | divider <name> | add | remove" >&2; exit 1 ;;
 esac
 
 tmp=$(mktemp "${config}.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
-jq --arg k "$key" --arg nk "$(new_key)" --arg nk2 "$(new_key)x" --argjson w "${value:-0}" "
+jq --arg k "$key" --arg nk "$(new_key)" --arg nk2 "$(new_key)x" --argjson w "$( [[ $action == width ]] && echo "$value" || echo 0 )" --arg d "$value" "
   def match: .id == \"lacuna.spacer\" and (if \$k == \"-\" then (has(\"key\") | not) else .key == \$k end);
   first(.bar.layout | to_entries[] | .key as \$sec | .value | to_entries[] | select(.value | match)
         | {sec: \$sec, i: .key}) as \$at

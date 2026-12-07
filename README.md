@@ -7,13 +7,17 @@ Right-click the gap for a small card:
 
 - **Width**: a slider with ten steps, 5 to 50 pixels in steps of 5. The gap
   follows the slider as you drag and is saved when you let go.
-- **Add another**: puts a new spacer right next to this one, at the same
-  width. Each spacer keeps its own width.
+- **Divider**: an optional mark drawn in the middle of the gap, in the bar's
+  font and a dimmed text color: none, a thin, thick or double pipe (`│ ┃ ║`),
+  a small or large dot (`· •`), three dots (`⋮`), `//` or `\\`. A mark wider
+  than the gap widens it to fit.
+- **Add another**: puts a new spacer right next to this one, with the same
+  width and divider. Each spacer keeps its own settings.
 - **Remove this spacer**: takes it off the bar. Dragging it off the bar works
   too.
 
-The gap is invisible except for a faint mark while you point at it, so you can
-find it again.
+Without a divider the gap is invisible, except for a faint mark while you point
+at it so you can find it again.
 
 ## Install
 
@@ -31,8 +35,11 @@ Every spacer is an entry with the id `lacuna.spacer` in the bar layout in
 apart from the others:
 
 ```json
-{ "id": "lacuna.spacer", "key": "s6b15ec600800", "width": 25 }
+{ "id": "lacuna.spacer", "key": "s6b15ec600800", "width": 25, "divider": "pipe" }
 ```
+
+`divider` is one of `pipe`, `thick`, `double`, `dot-small`, `dot`, `dots`,
+`slashes` or `backslashes`; without it there is no mark.
 
 The card's actions run `spacer.sh`, which changes only that spacer's entry with
 `jq` and writes the file in one step; the bar picks up the change. The script

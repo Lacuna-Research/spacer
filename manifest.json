@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "lacuna.spacer",
   "name": "Spacer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Lacuna Research",
-  "description": "An empty gap in the bar. Right click to set its width or add another.",
+  "description": "An empty gap in the bar, with an optional divider. Right click to set its width and divider or add another.",
   "kinds": [
     "bar-widget"
   ],
@@ -13,13 +13,15 @@
   },
   "barWidget": {
     "displayName": "Spacer",
-    "description": "An empty gap, 5 to 50 pixels wide",
+    "description": "An empty gap, 5 to 50 pixels wide, with an optional divider",
     "category": "Layout",
     "aliases": [
       "spacer",
       "gap",
       "space",
-      "padding"
+      "padding",
+      "divider",
+      "separator"
     ],
     "allowMultiple": true,
     "defaultSection": "right",

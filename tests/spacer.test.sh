@@ -39,6 +39,21 @@ second=$(key_at 2)
 run "$second" width 45
 check "each spacer keeps its own width" "5 45" "$(jq -r '[.bar.layout.right[1,2].width] | join(" ")' "$config")"
 
+run "$first" divider slashes
+check "divider is saved on that spacer only" "slashes null" "$(jq -r '[.bar.layout.right[1,2].divider] | map(tostring) | join(" ")' "$config")"
+run "$first" divider nope; check "an unknown divider is refused" 1 $?
+run "$first" divider '$(touch pwned)'; check "a divider with shell characters is refused" 1 $?
+run "$first" add
+check "add copies the divider" "slashes" "$(jq -r '.bar.layout.right[2].divider' "$config")"
+third=$(key_at 2)
+run "$third" remove
+run "$first" divider none
+check "none removes the divider" "false" "$(jq '.bar.layout.right[1] | has("divider")' "$config")"
+for d in pipe thick double dot-small dot dots slashes backslashes none; do
+  run "$second" divider "$d" || { check "divider $d is accepted" 0 1; }
+done
+check "every divider name is accepted" "false" "$(jq '.bar.layout.right[2] | has("divider")' "$config")"
+
 run "$first" remove
 check "remove takes off only that spacer" "$second" "$(jq -r '[.bar.layout.right[] | select(.id == "lacuna.spacer") | .key] | join(",")' "$config")"
 
