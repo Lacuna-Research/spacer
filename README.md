@@ -56,3 +56,8 @@ bash tests/spacer.test.sh
 ## Requirements
 
 `jq`, which Omarchy ships.
+
+## Roadmap
+
+Open items, such as checking the layout on a vertical bar and adding
+translations, are in [ROADMAP.md](ROADMAP.md).
